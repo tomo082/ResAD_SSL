@@ -18,7 +18,7 @@ from datasets.mvtec_3d import MVTEC3D
 from datasets.mpdd import MPDD
 from datasets.mvtec_loco import MVTECLOCO
 from datasets.brats import BRATS
-from models.imagebind import ImageBindModel
+from datasets.vidad import DEFAULT_REFERENCE_JSON, read_reference_tasks, reference_paths
 from models.dinov2_backbone import DINOv2BackboneWrapper, DINOV2_BACKBONES, DINOV2_FEATURE_MODES
 from models.dinov2_backbone import print_dinov2_config
 from models.clip_feature_extractor import CLIPRawFeatureExtractor
@@ -63,6 +63,7 @@ class FEWSHOTDATA(Dataset):
                  root: str,
                  class_name: str = 'bottle', 
                  train: bool = True,
+                 image_paths=None,
                  **kwargs) -> None:
     
         self.root = root
@@ -77,7 +78,13 @@ class FEWSHOTDATA(Dataset):
         if not self.ref_aug_angles:
             raise ValueError("ref_aug_angles must contain at least one angle.")
         
-        self.image_paths, self.labels, self.mask_paths, self.class_names = self._load_data(self.class_name)
+        if image_paths is None:
+            self.image_paths, self.labels, self.mask_paths, self.class_names = self._load_data(self.class_name)
+        else:
+            self.image_paths = image_paths
+            self.labels = [0] * len(image_paths)
+            self.mask_paths = [None] * len(image_paths)
+            self.class_names = [class_name] * len(image_paths)
     
         # set transforms
         self.transform = T.Compose([
@@ -167,6 +174,17 @@ SETTINGS = {'mvtec': MVTEC.CLASS_NAMES, 'visa': VISA.CLASS_NAMES,
             'brats': BRATS.CLASS_NAMES}
 
 
+def get_reference_tasks(args, root_dir):
+    if args.dataset == "vidad":
+        tasks = read_reference_tasks(args.reference_json, args.class_name)
+        return {task: reference_paths(root_dir, task, names) for task, names in tasks.items()}
+    if args.class_name:
+        return {args.class_name: None}
+    if args.dataset not in SETTINGS:
+        raise ValueError(f"Unrecognized dataset: {args.dataset}")
+    return dict.fromkeys(SETTINGS[args.dataset])
+
+
 def apply_feature_wavelet_from_args(args, features):
     return apply_feature_wavelet_filter(
         features,
@@ -240,6 +258,7 @@ def main(args):
     device = args.device
     root_dir = args.dataset_dir or args.few_shot_dir
     save_dir = args.output_dir or args.save_dir
+    tasks = get_reference_tasks(args, root_dir)
     if args.ref_aug == "rotate":
         print("[RefAug] mode:", args.ref_aug)
         print("[RefAug] angles:", args.ref_aug_angles)
@@ -248,21 +267,12 @@ def main(args):
     print_wavelet_config(args)
     # TODO: Consider adding a DINOv2-specific normalization option and compare it with the existing reference transform.
     encoder = build_feature_encoder(args, device)
-    feat_dims = encoder.feature_info.channels()    
-    decoders = [load_flow_model(args, feat_dim) for feat_dim in feat_dims]
-    decoders = [decoder.to(args.device) for decoder in decoders]
-    
     if args.bgadweight_dir:
+        decoders = [load_flow_model(args, dim).to(device) for dim in encoder.feature_info.channels()]
         load_weights(encoder, decoders, args.bgadweight_dir)
-    if args.class_name:
-        CLASS_NAMES = [args.class_name]
-    elif args.dataset in SETTINGS.keys():
-        CLASS_NAMES = SETTINGS[args.dataset]
-    else:
-        raise ValueError(f"Dataset setting must be in {SETTINGS.keys()}, but got {args.dataset}.")
-    
-    for class_name in CLASS_NAMES:
-        train_dataset = FEWSHOTDATA(root_dir, class_name=class_name, train=True, img_size=image_size, crp_size=image_size,
+
+    for class_name, paths in tasks.items():
+        train_dataset = FEWSHOTDATA(root_dir, class_name=class_name, image_paths=paths, train=True, img_size=image_size, crp_size=image_size,
                             msk_size=image_size, msk_crp_size=image_size, ref_aug=args.ref_aug,
                             ref_aug_angles=args.ref_aug_angles, ref_aug_fill=args.ref_aug_fill)
         if args.ref_aug == "rotate":
@@ -304,9 +314,13 @@ def main(args):
 
 def main2(args):
     image_size = 224
-    device = 'cuda:0'
-    root_dir = args.few_shot_dir
-    encoder = ImageBindModel(device=device)
+    from models.imagebind import ImageBindModel
+
+    device = args.device
+    root_dir = args.dataset_dir or args.few_shot_dir
+    save_dir = args.output_dir or args.save_dir
+    tasks = get_reference_tasks(args, root_dir)
+    encoder = ImageBindModel(device=device, checkpoint_path=args.imagebind_checkpoint).eval()
     encoder.to(device)
     preprocess = T.Compose(  # for imagebind
             [
@@ -322,13 +336,8 @@ def main2(args):
             ]
         )
     
-    if args.dataset in SETTINGS.keys():
-        CLASS_NAMES = SETTINGS[args.dataset]
-    else:
-        raise ValueError(f"Dataset setting must be in {SETTINGS.keys()}, but got {args.dataset}.")
-    
-    for class_name in CLASS_NAMES:
-        train_dataset = FEWSHOTDATA(root_dir, class_name=class_name, train=True, img_size=image_size, crp_size=image_size,
+    for class_name, paths in tasks.items():
+        train_dataset = FEWSHOTDATA(root_dir, class_name=class_name, image_paths=paths, train=True, img_size=image_size, crp_size=image_size,
                             msk_size=image_size, msk_crp_size=image_size)
         train_dataset.transform = preprocess
         train_loader = DataLoader(
@@ -358,18 +367,20 @@ def main2(args):
         layer3_features = layer3_features.reshape(-1, 1280)
         layer4_features = layer4_features.reshape(-1, 1280)
         
-        os.makedirs(os.path.join(args.save_dir, class_name), exist_ok=True)
+        os.makedirs(os.path.join(save_dir, class_name), exist_ok=True)
         
-        np.save(os.path.join(args.save_dir, class_name, 'layer1.npy'), layer1_features.cpu().numpy())
-        np.save(os.path.join(args.save_dir, class_name, 'layer2.npy'), layer2_features.cpu().numpy())
-        np.save(os.path.join(args.save_dir, class_name, 'layer3.npy'), layer3_features.cpu().numpy())
-        np.save(os.path.join(args.save_dir, class_name, 'layer4.npy'), layer4_features.cpu().numpy())
+        np.save(os.path.join(save_dir, class_name, 'layer1.npy'), layer1_features.cpu().numpy())
+        np.save(os.path.join(save_dir, class_name, 'layer2.npy'), layer2_features.cpu().numpy())
+        np.save(os.path.join(save_dir, class_name, 'layer3.npy'), layer3_features.cpu().numpy())
+        np.save(os.path.join(save_dir, class_name, 'layer4.npy'), layer4_features.cpu().numpy())
         
         
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--dataset', type=str, default="mvtec")
     parser.add_argument('--class_name', type=str, default="")
+    parser.add_argument('--reference_json', default=DEFAULT_REFERENCE_JSON, help="VID-AD reference manifest")
+    parser.add_argument('--imagebind_checkpoint', help="Path to imagebind_huge.pth")
     parser.add_argument('--dataset_dir', type=str, default="")
     parser.add_argument('--few_shot_dir', type=str, default="./4shot/mvtec")
     parser.add_argument('--flow_arch', type=str, default='conditional_flow_model')
@@ -403,4 +414,7 @@ if __name__ == '__main__':
     parser.add_argument('--pos_embed_dim', type=int, default=256)
     parser.add_argument('--device', type=str, default="cuda:0")
     args = parser.parse_args()
-    main(args)
+    if args.backbone == "imagebind":
+        main2(args)
+    else:
+        main(args)

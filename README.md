@@ -37,6 +37,52 @@ python extract_ref_features.py --dataset visa --few_shot_dir ./data/4shot/visa -
 python extract_ref_features.py --dataset mvtec3d --few_shot_dir ./data/4shot/mvtec3d --save_dir ./ref_features/w50/mvtec3d_4shot
 ```
 
+### VID-AD image-level evaluation
+
+Use the extracted `VID-AD_dataset` directory from the [official dataset](https://huggingface.co/datasets/nkthiroto/VID-AD/tree/main/VID-AD_dataset).
+Each category and capture condition is a separate task. For example, `balls__base`
+reads `Balls/` and `balls__low_light_cd` reads `Balls_Low-light_CD/`.
+
+The bundled `data/vidad_manual_references.json` selects four filenames per task
+in `by_task` order. The extractor reads them directly from that task's
+`train/good/` and writes `<output_dir>/<task>/layer*.npy`.
+
+```bash
+python extract_ref_features.py --dataset vidad \
+  --dataset_dir /path/to/VID-AD_dataset --output_dir ./ref_features/w50/vidad
+
+python main.py --setting mvtec_to_vidad --eval_checkpoint /path/to/resad.pth \
+  --test_dataset_dir /path/to/VID-AD_dataset \
+  --test_ref_feature_dir ./ref_features/w50/vidad --num_ref_shot 4
+```
+
+Use a checkpoint saved by `main.py` and match its backbone and flow options.
+Both commands process all 50 tasks by default. Add `--class_name balls__base` to
+both for a single task, or pass the same `--reference_json PATH` to both for a
+custom selection. To train on MVTec AD or VisA and evaluate on VID-AD each epoch,
+use `--setting mvtec_to_vidad` or `--setting visa_to_vidad` with
+`--train_dataset_dir PATH` in place of `--eval_checkpoint`.
+
+Images under `test/good/` have label 0 and images anywhere under
+`test/logical_anomalies/` have label 1. Evaluation reports image AUROC, AP and
+best F1 per task and their macro averages. It uses ResAD's mean of the top 1%
+of anomaly-map values for each image.
+
+For a checkpoint saved by `main_ib.py`, use ImageBind reference features and
+the checkpoint heatmap evaluator. Its VID-AD reports contain image metrics and
+its optional heatmaps show the input and three predicted maps.
+
+```bash
+python extract_ref_features.py --dataset vidad --backbone imagebind \
+  --imagebind_checkpoint /path/to/imagebind_huge.pth \
+  --dataset_dir /path/to/VID-AD_dataset --output_dir ./ref_features/ib/vidad
+
+python eval_ib_heatmap.py --dataset vidad --checkpoint /path/to/resad_ib.pth \
+  --imagebind_checkpoint /path/to/imagebind_huge.pth \
+  --test_dataset_dir /path/to/VID-AD_dataset --test_ref_feature_dir ./ref_features/ib/vidad \
+  --output_dir ./results --max_images 0
+```
+
 ### CLIP Raw Patch Features
 
 The default ResAD feature extractor remains unchanged. To compare against frozen
@@ -177,7 +223,7 @@ python main_all.py --setting visa_to_mvtec --train_dataset_dir /path/to/your/dat
 
 ### Download ImageBind Checkpoint
 
-For Imagebind as feature extractor, you can download the pre-trained ImageBind model from [this link](https://dl.fbaipublicfiles.com/imagebind/imagebind_huge.pth). After downloading, please put the downloaded file (imagebind_huge.pth) in `./pretrained_weights/imagebind/` directory. For creating reference features, please replace the main() function with main2() in extract_ref_features.py script, the running code is similar. For training and evaluating, please replace main.py with main_ib.py in above running command.
+For Imagebind as feature extractor, you can download the pre-trained ImageBind model from [this link](https://dl.fbaipublicfiles.com/imagebind/imagebind_huge.pth). After downloading, please put the downloaded file (imagebind_huge.pth) in `./pretrained_weights/imagebind/` directory. For creating reference features, run `extract_ref_features.py --backbone imagebind --imagebind_checkpoint /path/to/imagebind_huge.pth` with the dataset and output options above. For training and evaluating, please replace main.py with main_ib.py in above running command.
 - Run code for training and evaluating MVTecAD
 ```bash
 python main_ib.py --setting visa_to_mvtec --train_dataset_dir /path/to/your/dataset --test_dataset_dir /path/to/your/dataset  --test_ref_feature_dir ./ref_features/ib/mvtec_4shot --num_ref_shot 4 --device cuda:0
@@ -186,8 +232,8 @@ python main_ib.py --setting visa_to_mvtec --train_dataset_dir /path/to/your/data
 ## Evaluating ImageBind Checkpoints and Saving Heatmaps
 
 `eval_ib_heatmap.py` loads a checkpoint saved by `main_ib.py`, evaluates it
-without training, and saves five-panel images containing Input, Ground Truth,
-Logps, BScore, and Merged anomaly maps. It supports `mvtec`, `visa`, `btad`,
+without training, and saves Input, Logps, BScore, and Merged panels plus a
+Ground Truth panel for datasets with masks. It supports `vidad`, `mvtec`, `visa`, `btad`,
 `mvtec3d`, `mpdd`, `mvtecloco`, and `brats`; the aliases `mvtec_3d`,
 `mvtec-3d`, `mvtec_loco`, and `mvtec-loco` are also accepted.
 
