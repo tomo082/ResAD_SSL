@@ -9,7 +9,7 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from train import train
-from validate import validate
+from validate import format_metrics, validate
 from datasets.mvtec import MVTEC, MVTECANO
 from datasets.visa import VISA, VISAANO
 from datasets.vidad import DEFAULT_REFERENCE_JSON, VIDAD, read_reference_tasks
@@ -312,15 +312,6 @@ def evaluate(args, encoder, vq_ops, constraintor, estimators, class_names, refer
     for key, label in (("scores1", "Logps"), ("scores2", "BScores"), ("scores", "Merged")):
         print(f"({label}) {format_metrics(np.mean(results[key], axis=0), 'Average ')}")
     return np.mean(results["scores"], axis=0)[0]
-
-
-def format_metrics(values, prefix=""):
-    image = " | ".join(f"{v:.3f}" for v in values[:3])
-    message = f"{prefix}Image AUC | AP | F1_Score: {image}"
-    if len(values) > 3:
-        pixel = " | ".join(f"{v:.3f}" for v in values[3:])
-        message += f", {prefix}Pixel AUC | AP | F1_Score | AUPRO: {pixel}"
-    return message
 
 
 def load_mc_reference_features(root_dir: str, class_names, device: torch.device, num_shot=4, total_shot=None):
