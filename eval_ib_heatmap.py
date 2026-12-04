@@ -46,6 +46,7 @@ MAP_KEYS = {
 }
 
 DATASET_ALIASES = {
+    "vid-ad": "vidad",
     "mvtec_loco": "mvtecloco",
     "mvtec-loco": "mvtecloco",
     "mvtec_3d": "mvtec3d",
@@ -54,6 +55,7 @@ DATASET_ALIASES = {
 
 # Imports are resolved lazily so --help works without loading ImageBind.
 DATASET_REGISTRY = {
+    "vidad": ("datasets.vidad", "VIDAD"),
     "mvtec": ("datasets.mvtec", "MVTEC"),
     "visa": ("datasets.visa", "VISA"),
     "btad": ("datasets.btad", "BTAD"),
@@ -266,6 +268,8 @@ def load_reference_features(args, class_name, device):
 
 def build_test_dataset(dataset_name, dataset_root, class_name, registry):
     dataset_class = registry[dataset_name]["dataset_class"]
+    if dataset_name == "vidad":
+        return dataset_class(dataset_root, class_name, normalize="imagebind")
     return dataset_class(
         str(dataset_root),
         class_name=class_name,
@@ -447,7 +451,7 @@ def save_class_heatmaps(
             continue
 
         image = denormalize_image(metrics["test_imgs"][index])
-        gt_mask = np.asarray(metrics["gt_masks"][index], dtype=np.float32)
+        has_mask = metrics["gt_masks"] is not None
         label = bool(metrics["labels"][index])
         label_text = "anomaly" if label else "normal"
         metadata = (
@@ -458,12 +462,14 @@ def save_class_heatmaps(
         if image_path:
             metadata += f" / {Path(image_path).name}"
 
-        figure, axes = plt.subplots(1, 5, figsize=(22, 4.8))
+        panels = 5 if has_mask else 4
+        figure, axes = plt.subplots(1, panels, figsize=(4.4 * panels, 4.8))
         axes[0].imshow(image)
         axes[0].set_title("Input")
-        axes[1].imshow(gt_mask, cmap="gray", vmin=0.0, vmax=1.0)
-        axes[1].set_title("Ground Truth")
-        for axis, score_name in zip(axes[2:], ("Logps", "BScore", "Merged")):
+        if has_mask:
+            axes[1].imshow(metrics["gt_masks"][index], cmap="gray", vmin=0.0, vmax=1.0)
+            axes[1].set_title("Ground Truth")
+        for axis, score_name in zip(axes[-3:], ("Logps", "BScore", "Merged")):
             score_map = np.asarray(metrics[MAP_KEYS[score_name]][index])
             vmin, vmax = ranges[score_name]
             axis.imshow(image)
@@ -506,14 +512,15 @@ def print_metric_block(header, score_metrics):
     for score_name in ("Logps", "BScore", "Merged"):
         print(f"\n{score_name}")
         for label, key in labels:
-            print(f"  {label:<10}: {score_metrics[score_name][key]:.5f}")
+            if key in score_metrics[score_name]:
+                print(f"  {label:<10}: {score_metrics[score_name][key]:.5f}")
 
 
 def average_metrics(class_results):
     averaged = {}
     for score_name in SCORE_KEYS:
         averaged[score_name] = {}
-        for metric_name in METRIC_NAMES:
+        for metric_name in next(iter(class_results.values()))[score_name]:
             values = np.asarray(
                 [
                     result[score_name][metric_name]
@@ -543,7 +550,7 @@ def save_metric_files(args, dataset_name, class_results, average):
     with json_path.open("w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, ensure_ascii=False, allow_nan=False)
 
-    fieldnames = ["class_name", "score_type", *METRIC_NAMES]
+    fieldnames = ["class_name", "score_type", *average["Merged"]]
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
@@ -639,7 +646,7 @@ def main():
             reference_features,
             device,
             class_name,
-            return_maps=True,
+            return_maps=args.max_images != 0,
         )
         score_results = {
             score_name: metrics_to_dict(metrics[metric_key])
@@ -649,13 +656,15 @@ def main():
         print_metric_block(
             f"[{dataset_name} / {class_name}]", score_results
         )
-        saved, skipped = save_class_heatmaps(
-            args,
-            dataset_name,
-            class_name,
-            dataset,
-            metrics,
-        )
+        saved, skipped = 0, 0
+        if args.max_images != 0:
+            saved, skipped = save_class_heatmaps(
+                args,
+                dataset_name,
+                class_name,
+                dataset,
+                metrics,
+            )
         total_saved += saved
         total_skipped += skipped
         print(

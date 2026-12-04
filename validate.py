@@ -42,8 +42,9 @@ def validate(
     for idx, batch in enumerate(test_loader):
         progress_bar.update(1)
         
-        image, label, mask = batch[0], batch[1], batch[2]  
-        gt_mask_list.append(mask.squeeze(1).cpu().numpy().astype(bool))
+        image, label = batch[:2]
+        if len(batch) > 2:  # Masked datasets return (image, label, mask, ...).
+            gt_mask_list.append(batch[2].squeeze(1).cpu().numpy().astype(bool))
         label_list.append(label.cpu().numpy().astype(bool).ravel())
         if return_maps:
             test_img_list.append(image.detach().cpu().numpy())
@@ -115,20 +116,15 @@ def validate(
         raise ValueError(f"No test images were found for class '{class_name}'.")
     
     labels = np.concatenate(label_list)
-    gt_masks = np.concatenate(gt_mask_list, axis=0)
+    gt_masks = np.concatenate(gt_mask_list, axis=0) if gt_mask_list else None
     scores1 = convert_to_anomaly_scores(logps1_list, feature_levels=args.feature_levels, class_name=class_name, size=size)
     scores2 = aggregate_anomaly_scores(logps2_list, feature_levels=args.feature_levels, class_name=class_name, size=size)
     
-    img_auc1, img_ap1, img_f1_score1, pix_auc1, pix_ap1, pix_f1_score1, pix_aupro1 = calculate_metrics(scores1, labels, gt_masks, pro=False, only_max_value=True)
-    img_auc2, img_ap2, img_f1_score2, pix_auc2, pix_ap2, pix_f1_score2, pix_aupro2 = calculate_metrics(scores2, labels, gt_masks, pro=False, only_max_value=True)
-    
     scores = (scores1 + scores2) / 2
-    img_auc, img_ap, img_f1_score, pix_auc, pix_ap, pix_f1_score, pix_aupro = calculate_metrics(scores, labels, gt_masks, pro=False, only_max_value=True)
-    
-    metrics = {}
-    metrics['scores1'] = [img_auc1, img_ap1, img_f1_score1, pix_auc1, pix_ap1, pix_f1_score1, pix_aupro1]
-    metrics['scores2'] = [img_auc2, img_ap2, img_f1_score2, pix_auc2, pix_ap2, pix_f1_score2, pix_aupro2]
-    metrics['scores'] = [img_auc, img_ap, img_f1_score, pix_auc, pix_ap, pix_f1_score, pix_aupro]
+    metrics = {
+        key: list(calculate_metrics(maps, labels, gt_masks, pro=False, only_max_value=True))
+        for key, maps in (("scores1", scores1), ("scores2", scores2), ("scores", scores))
+    }
     if return_maps:
         metrics['test_imgs'] = np.concatenate(test_img_list, axis=0)
         metrics['labels'] = labels

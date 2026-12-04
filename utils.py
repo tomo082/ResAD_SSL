@@ -455,23 +455,11 @@ def calculate_metrics(scores, labels, gt_masks, pro=True, only_max_value=True):
     Args:
         scores (np.ndarray): shape (N, H, W).
         labels (np.ndarray): shape (N, ), 0 for normal, 1 for abnormal.
-        gt_masks (np.ndarray): shape (N, H, W).
+        gt_masks (np.ndarray or None): shape (N, H, W), or None for image-only metrics.
     """
-    #pixel AUC error analysis
-    from scipy.stats import rankdata
-    if False:        
-        scores_flat = np.maximum(scores.reshape(-1,1),0)
-        ranks_flat = rankdata(scores_flat)
-        scores = scores_flat.reshape(N,H,W)
-        ranks = ranks_flat.reshape(N,H,W)
-        mask_rank = (gt_masks*ranks).sum(dim=(1,2))
-        unmask_rank = ((1-gt_masks)*ranks).sum(dim=(1,2))
-        fn_mask=(rankdata(rankdata(mask_rank))[labels==1])[-10:]
-        fp_unmask = (rankdata(rankdata(unmask_rank))[labels==0])[:10]
-        
-        score_max = scores.max(dim=(1,2))
-        false_negatives=(rankdata(rankdata(score_max))[labels==1])[-10:]
-        false_positives=(rankdata(rankdata(score_max))[labels==0])[:10]
+    image_metrics = calculate_image_metrics(scores, labels, only_max_value)
+    if gt_masks is None:
+        return image_metrics
 
     # average precision
     pix_ap = round(average_precision_score(gt_masks.flatten(), scores.flatten()), 5)
@@ -483,11 +471,16 @@ def calculate_metrics(scores, labels, gt_masks, pro=True, only_max_value=True):
     # roc auc
     pix_auc = round(roc_auc_score(gt_masks.flatten(), scores.flatten()), 5)
     
+    pix_aupro = calculate_aupro(gt_masks, scores)
+    return (*image_metrics, pix_auc, pix_ap, pix_f1_score, pix_aupro)
+
+
+def calculate_image_metrics(scores, labels, only_max_value=True):
     _, h, w = scores.shape
     size = h * w
     if only_max_value:
         #topks = [1]
-        topks = [int(size * 0.01)]
+        topks = [max(1, int(size * 0.01))]
     else:
         topks = [int(size*p) for p in np.arange(0.01, 0.41, 0.01)]
         topks = [1, 100] + topks
@@ -503,9 +496,7 @@ def calculate_metrics(scores, labels, gt_masks, pro=True, only_max_value=True):
         img_aucs.append(img_auc)
         img_f1_scores.append(img_f1_score)
     img_ap, img_auc, img_f1_score = np.max(img_aps), np.max(img_aucs), np.max(img_f1_scores)  
-    pix_aupro = calculate_aupro(gt_masks, scores)
-    
-    return img_auc, img_ap, img_f1_score, pix_auc, pix_ap, pix_f1_score, pix_aupro
+    return img_auc, img_ap, img_f1_score
 
 
 def get_image_scores(scores, topk=1):

@@ -1,0 +1,1058 @@
+{
+  "num_ref_shot": 4,
+  "ref_fixed_seed": 42,
+  "by_task": {
+    "balls__base": [
+      "008.jpg",
+      "033.jpg",
+      "040.jpg",
+      "044.jpg"
+    ],
+    "blocks__base": [
+      "001.jpg",
+      "010.jpg",
+      "033.jpg",
+      "046.jpg"
+    ],
+    "cookies__base": [
+      "021.jpg",
+      "027.jpg",
+      "033.jpg",
+      "044.jpg"
+    ],
+    "dishes__base": [
+      "008.jpg",
+      "017.jpg",
+      "029.jpg",
+      "038.jpg"
+    ],
+    "fruits__base": [
+      "017.jpg",
+      "037.jpg",
+      "038.jpg",
+      "047.jpg"
+    ],
+    "ropes__base": [
+      "000.jpg",
+      "022.jpg",
+      "038.jpg",
+      "041.jpg"
+    ],
+    "stationery__base": [
+      "022.jpg",
+      "035.jpg",
+      "036.jpg",
+      "039.jpg"
+    ],
+    "sticks__base": [
+      "000.jpg",
+      "011.jpg",
+      "031.jpg",
+      "042.jpg"
+    ],
+    "tapes__base": [
+      "018.jpg",
+      "041.jpg",
+      "043.jpg",
+      "047.jpg"
+    ],
+    "tools__base": [
+      "007.jpg",
+      "013.jpg",
+      "025.jpg",
+      "044.jpg"
+    ],
+    "balls__blurry_cd": [
+      "008.jpg",
+      "033.jpg",
+      "040.jpg",
+      "044.jpg"
+    ],
+    "balls__cable_bg": [
+      "008.jpg",
+      "033.jpg",
+      "040.jpg",
+      "044.jpg"
+    ],
+    "balls__low_light_cd": [
+      "008.jpg",
+      "033.jpg",
+      "040.jpg",
+      "044.jpg"
+    ],
+    "balls__mesh_bg": [
+      "008.jpg",
+      "033.jpg",
+      "040.jpg",
+      "044.jpg"
+    ],
+    "blocks__blurry_cd": [
+      "001.jpg",
+      "010.jpg",
+      "033.jpg",
+      "046.jpg"
+    ],
+    "blocks__cable_bg": [
+      "001.jpg",
+      "010.jpg",
+      "033.jpg",
+      "046.jpg"
+    ],
+    "blocks__low_light_cd": [
+      "001.jpg",
+      "010.jpg",
+      "033.jpg",
+      "046.jpg"
+    ],
+    "blocks__mesh_bg": [
+      "001.jpg",
+      "010.jpg",
+      "033.jpg",
+      "046.jpg"
+    ],
+    "cookies__blurry_cd": [
+      "021.jpg",
+      "027.jpg",
+      "033.jpg",
+      "044.jpg"
+    ],
+    "cookies__cable_bg": [
+      "021.jpg",
+      "027.jpg",
+      "033.jpg",
+      "044.jpg"
+    ],
+    "cookies__low_light_cd": [
+      "021.jpg",
+      "027.jpg",
+      "033.jpg",
+      "044.jpg"
+    ],
+    "cookies__mesh_bg": [
+      "021.jpg",
+      "027.jpg",
+      "033.jpg",
+      "044.jpg"
+    ],
+    "dishes__blurry_cd": [
+      "008.jpg",
+      "017.jpg",
+      "029.jpg",
+      "038.jpg"
+    ],
+    "dishes__cable_bg": [
+      "008.jpg",
+      "017.jpg",
+      "029.jpg",
+      "038.jpg"
+    ],
+    "dishes__low_light_cd": [
+      "008.jpg",
+      "017.jpg",
+      "029.jpg",
+      "038.jpg"
+    ],
+    "dishes__mesh_bg": [
+      "008.jpg",
+      "017.jpg",
+      "029.jpg",
+      "038.jpg"
+    ],
+    "fruits__blurry_cd": [
+      "017.jpg",
+      "037.jpg",
+      "038.jpg",
+      "047.jpg"
+    ],
+    "fruits__cable_bg": [
+      "017.jpg",
+      "037.jpg",
+      "038.jpg",
+      "047.jpg"
+    ],
+    "fruits__low_light_cd": [
+      "017.jpg",
+      "037.jpg",
+      "038.jpg",
+      "047.jpg"
+    ],
+    "fruits__mesh_bg": [
+      "017.jpg",
+      "037.jpg",
+      "038.jpg",
+      "047.jpg"
+    ],
+    "ropes__blurry_cd": [
+      "000.jpg",
+      "022.jpg",
+      "038.jpg",
+      "041.jpg"
+    ],
+    "ropes__cable_bg": [
+      "000.jpg",
+      "022.jpg",
+      "038.jpg",
+      "041.jpg"
+    ],
+    "ropes__low_light_cd": [
+      "000.jpg",
+      "022.jpg",
+      "038.jpg",
+      "041.jpg"
+    ],
+    "ropes__mesh_bg": [
+      "000.jpg",
+      "022.jpg",
+      "038.jpg",
+      "041.jpg"
+    ],
+    "stationery__blurry_cd": [
+      "022.jpg",
+      "035.jpg",
+      "036.jpg",
+      "039.jpg"
+    ],
+    "stationery__cable_bg": [
+      "022.jpg",
+      "035.jpg",
+      "036.jpg",
+      "039.jpg"
+    ],
+    "stationery__low_light_cd": [
+      "022.jpg",
+      "035.jpg",
+      "036.jpg",
+      "039.jpg"
+    ],
+    "stationery__mesh_bg": [
+      "022.jpg",
+      "035.jpg",
+      "036.jpg",
+      "039.jpg"
+    ],
+    "sticks__blurry_cd": [
+      "000.jpg",
+      "011.jpg",
+      "031.jpg",
+      "042.jpg"
+    ],
+    "sticks__cable_bg": [
+      "000.jpg",
+      "011.jpg",
+      "031.jpg",
+      "042.jpg"
+    ],
+    "sticks__low_light_cd": [
+      "000.jpg",
+      "011.jpg",
+      "031.jpg",
+      "042.jpg"
+    ],
+    "sticks__mesh_bg": [
+      "000.jpg",
+      "011.jpg",
+      "031.jpg",
+      "042.jpg"
+    ],
+    "tapes__blurry_cd": [
+      "018.jpg",
+      "041.jpg",
+      "043.jpg",
+      "047.jpg"
+    ],
+    "tapes__cable_bg": [
+      "018.jpg",
+      "041.jpg",
+      "043.jpg",
+      "047.jpg"
+    ],
+    "tapes__low_light_cd": [
+      "018.jpg",
+      "041.jpg",
+      "043.jpg",
+      "047.jpg"
+    ],
+    "tapes__mesh_bg": [
+      "018.jpg",
+      "041.jpg",
+      "043.jpg",
+      "047.jpg"
+    ],
+    "tools__blurry_cd": [
+      "007.jpg",
+      "013.jpg",
+      "025.jpg",
+      "044.jpg"
+    ],
+    "tools__cable_bg": [
+      "007.jpg",
+      "013.jpg",
+      "025.jpg",
+      "044.jpg"
+    ],
+    "tools__low_light_cd": [
+      "007.jpg",
+      "013.jpg",
+      "025.jpg",
+      "044.jpg"
+    ],
+    "tools__mesh_bg": [
+      "007.jpg",
+      "013.jpg",
+      "025.jpg",
+      "044.jpg"
+    ]
+  },
+  "details": {
+    "balls__base": {
+      "files": [
+        "008.jpg",
+        "033.jpg",
+        "040.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "e70ef21cef3bc49168501878c214e094225d55dd550a1dfed44d048d95454259",
+        "1ab31fc9e2d47bf7fea0da1120b14ac259c72ae26e3f07c4d229a08206cc0759",
+        "ce81ee40780e814955891a2e20e55eb9dabbae6ea51ac3f9a0dfbc1b71e66f61",
+        "b803afd5ad2669c3ab4978de631e8db9d8fe7cbfe32e3fa6442b14e54fa3a8ed"
+      ]
+    },
+    "balls__blurry_cd": {
+      "files": [
+        "008.jpg",
+        "033.jpg",
+        "040.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "6b1a7b794b6d1942a22ac174ffd836129dc1be0bea6d8576dfecdb5b03966740",
+        "5bff51040874b66fbdf63a0c313b24cb785925ba734ea4d43895f8682340a069",
+        "e99292b5e78183a58a0f990b0a07fec83a32b7a1c0d20c2f4dc6dff8e12fdd73",
+        "28ad819688042ac6acca045b37eca1200cb3632e2946ff5c2ebf4efef0cde87d"
+      ]
+    },
+    "balls__cable_bg": {
+      "files": [
+        "008.jpg",
+        "033.jpg",
+        "040.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "449c5b26343846270724cb903965be07ccdea0517947403c4a87f70b8b258d19",
+        "2cda0724477e10784fba3907384ab7ca8c3600d84d4f07fc13351324ce96785e",
+        "60e680487fb5a4224fdffcb00c4493ca2e902e5c3b71dbe6947a41c74ea33631",
+        "b94141fbe832ce10306b0f30b382ff24625c176ea0f614df30cde3a322abb885"
+      ]
+    },
+    "balls__low_light_cd": {
+      "files": [
+        "008.jpg",
+        "033.jpg",
+        "040.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "46bb2203d8413e5e7221741d6bdcdbeb577db0627cfdf8b5ff022b1774c3ac19",
+        "9e8a4e859fe583a8b8a14b3a66ad4b16104ed4a1f1fbca6ea2bebeea4ea2d612",
+        "eb09c38baec7e274d7e5ada7cbf81745ba46ac21559b636a43fc1276cd6d2ea9",
+        "481d5ba3a68ad9861f098e7b12b206263a60490e89741727bd69fc441e59e9c6"
+      ]
+    },
+    "balls__mesh_bg": {
+      "files": [
+        "008.jpg",
+        "033.jpg",
+        "040.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "910f153fe93339a8d412536fd928f35d2b2f098cefba5d280a511b7097e7b0f8",
+        "6857f7d4a21e52d9ab08cbe44d93221241edda4e1b670ba6d61b8716a7372126",
+        "2c047e13ab7c1e6e3ba832d9bdad55640bf25e77f556b58252d8cff467d86c3a",
+        "abd70df8d652345255a2505e24b2cd4d9bdf60060b34716e462ee13307b74b8e"
+      ]
+    },
+    "blocks__base": {
+      "files": [
+        "001.jpg",
+        "010.jpg",
+        "033.jpg",
+        "046.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "c05ef431800bfc3d9322d56227b80de4a5e3cc9a1964a7247bbbe2a3b342013c",
+        "82dce1b8990757d6e0cb4501ff12e9b3dc6da90eb55ec1a57fbf3390119c980e",
+        "ed4b7bae4f2c46cb6a94f788af5cd118d991a2170e6f87d8bf6149fecba1baad",
+        "bdd4e60c354823d9e7cb98b1c3a90c01ee1d46103bd1f99e6b3fa00b482274a5"
+      ]
+    },
+    "blocks__blurry_cd": {
+      "files": [
+        "001.jpg",
+        "010.jpg",
+        "033.jpg",
+        "046.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "467933ce5e0ed7fa7dbd6ebf3b1be74ebaabe237e19909302abbb6cb642b244e",
+        "d3a95f36057eb22412358a04ea0a15b461a249120c45b93172f8cdaad8343438",
+        "bceee638566a2f0bc0d8a2128d10529e7fa62a755d8cde673a68c704e233702e",
+        "51a35a797beb092e12da44532cc0b7f82a120624bda08ac60bd61acbf619d892"
+      ]
+    },
+    "blocks__cable_bg": {
+      "files": [
+        "001.jpg",
+        "010.jpg",
+        "033.jpg",
+        "046.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "8393f8d9607f6066eae0ea9e84077831cc259711fada58ce1590d8f77bb1488e",
+        "c18b251d3e1a2790e0eb11fea3ca7e0282a1a1587fea476d7dacae11c412367c",
+        "8262db19f6aab5f79ac329d246feaf02f31e4f0ad31f43ce7a144199f7d19654",
+        "ac598e35c6970e6202a8894ccfdbcef3f03e8076d079f1d4c10890cb964e2da9"
+      ]
+    },
+    "blocks__low_light_cd": {
+      "files": [
+        "001.jpg",
+        "010.jpg",
+        "033.jpg",
+        "046.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "bd8f7b215ecafd2e2c2c82cbd15e681b4e08f419ce75b9965e4fa7c91df076ea",
+        "95593c1e0f6f92698efb568e00c7d4baaa0bf523351fbeaf9bd28971daa666ee",
+        "d0a0431dc50d7cdd5461acd16a8f9f9ee5718815cbecd51fb2e719b4c32ceb39",
+        "e276a4c07b6df393bd08a6ac5dc711577131f6040ae2ad0df472cf93e3f58d6c"
+      ]
+    },
+    "blocks__mesh_bg": {
+      "files": [
+        "001.jpg",
+        "010.jpg",
+        "033.jpg",
+        "046.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "3f9935b85164a703b466613216017ef09944a36fbc1bfc8f37e19367c5cc542d",
+        "3f8a38351376ce1e1c3426ebb8f9b6e371e5a43f3b6ecb3635dd02c288641147",
+        "bbfffc7ec1b5d134e40bd8ca5823db7ef47eec9ebe39e8f2ef6a5aa9264cdba2",
+        "f0244ec5ac238eb4191bad06c4b7eeaa771c77287991cfbbe12bdc691520bc4f"
+      ]
+    },
+    "cookies__base": {
+      "files": [
+        "021.jpg",
+        "027.jpg",
+        "033.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "d66f7a7117aee8f6999ea0bd004aaa66030968f371f2ed5d46746561a4188eec",
+        "b3f0fd1bf0e082af7a76355921fb89dec7d33ce7aaeb7dea4e6a4563e95e56d8",
+        "c059c1716dd379e59c9435183fe673afee9edcf21ea68da2464b1eba7dd40e98",
+        "3b2600b780a312438ad115610723149cf5f97d3fc521fd9a72a72c3e808b4377"
+      ]
+    },
+    "cookies__blurry_cd": {
+      "files": [
+        "021.jpg",
+        "027.jpg",
+        "033.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "4ad5d18baa0cbe707b297032d8f08986b736a9edc3e28996687c7644e01c91b0",
+        "95a791b40f894b576fa44d7d3464c47686fe650b889710765ed424b22cc418ea",
+        "49d17b32aca2797947191790eda2fdb052fd2bbeb1a3855bba295e9f604abe19",
+        "71dd194f3901396b4f94e2915179f39c3360416eef57fc5582bb326687388575"
+      ]
+    },
+    "cookies__cable_bg": {
+      "files": [
+        "021.jpg",
+        "027.jpg",
+        "033.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "4810777ed847657d51b2580f7d8c28b3f460e3e5f5611b00a8cae199da4b9118",
+        "e0c483d99b83c4d1aaaa81e5afb4f65255978537f8cf353967f75e96baadfea6",
+        "fd6d5a009562f28faeacc3058ba6da15ba66747aaa5ffbd065578796736b94e6",
+        "832ad671196cb3eb67bbf1ca6b60ae5967e4b4c6f5a0699ee70ee37482e71f83"
+      ]
+    },
+    "cookies__low_light_cd": {
+      "files": [
+        "021.jpg",
+        "027.jpg",
+        "033.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "3529a2e6d241069db81019c2294512edc319fa1d4af466815541434efb551b59",
+        "8051968fe8f632faac64368e078149d54fa6e0c1b1cdd96d143799c1cd88392d",
+        "731a22f717e112155c925fa41b86dc87dda15c45a94278d4f594967e93003b57",
+        "c7ccc3f2708ffd9bfb04ab94a7df0af0fd3e83367c202aed02f81f1b3f881612"
+      ]
+    },
+    "cookies__mesh_bg": {
+      "files": [
+        "021.jpg",
+        "027.jpg",
+        "033.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "1c394083a88eb42d986f17d0610a26c99ceffa3f3df551f4d0777b2838824143",
+        "37ceb7899d03abdf6ec3e44b93af6c95cbeb446b263d536ab2b4321b29e744a8",
+        "a25b45bf22773cb681be08e49e72a3a5609c8b732a554a9f2df24c23bcd126e3",
+        "54a85c73bedcbceee9059b81659f232a666d90dbdf1d785459c97f88b964c82d"
+      ]
+    },
+    "dishes__base": {
+      "files": [
+        "008.jpg",
+        "017.jpg",
+        "029.jpg",
+        "038.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "8a3b0f85deeec39676b63c01c8ecf88def3f1e0db1e95ec15ffba96cdc226220",
+        "9e0c26a83be731b4805348961eae8574d464795740ae9726769c2f4667e524b8",
+        "4e7ea86876ec12852f57c914da3f5aba5aedd75525634be5fbd5ab98e35904ba",
+        "1dffacf36e66b08e93d654e6d3970ebb1bb2a3bea9bbbf65b719509b40b27ee9"
+      ]
+    },
+    "dishes__blurry_cd": {
+      "files": [
+        "008.jpg",
+        "017.jpg",
+        "029.jpg",
+        "038.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "c573dd765dcce63d553d76277cd6a3a498daf0ab8cfab4de769bf5aa07816a84",
+        "0e9c5474719a1250970481ccf55eb508d089980d36d9d8b489c0376068a009f0",
+        "1b9efed9dd5b21dd13e47a92674862036dc95e93151f8154f17a0069fd1a7623",
+        "a00ad55dbfb399bd19cec81578785cf41f81ba488d2cb811e5d832bab794ac21"
+      ]
+    },
+    "dishes__cable_bg": {
+      "files": [
+        "008.jpg",
+        "017.jpg",
+        "029.jpg",
+        "038.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "b41458f8f70e3235bcc912cffe437b840014c6421addf663667d120e20a6df13",
+        "0901acfc7f3ebf2f63de462cff57f312eaedb80c4eb565079c9ce820dfce63d2",
+        "8eb7e02dd41855e359b4ba9561c28c345e53019d4906b292fd317c6349465623",
+        "a5e69228a3dd541372182242106d95b9fc028a2047fd1ce34e0a9f0771a4c7cd"
+      ]
+    },
+    "dishes__low_light_cd": {
+      "files": [
+        "008.jpg",
+        "017.jpg",
+        "029.jpg",
+        "038.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "d112abe96de33c7f04756da0f3788d45eaa9378b0ae04294e3c0d6afa988ac61",
+        "f8a2bfd93adfd4cc3687b30484ee8171d510baa3b06db724a2315c96b77ee3f3",
+        "e09eb536776b87f0772e131c7e5e9b362ddfebb3b06552ef1117cbd1b37fa815",
+        "67510b535025478ddf717e16b548fe32695afa208800ca3469ab8871447699b4"
+      ]
+    },
+    "dishes__mesh_bg": {
+      "files": [
+        "008.jpg",
+        "017.jpg",
+        "029.jpg",
+        "038.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "5980bc3defbfb0d6b386bc9848d961c87ad65ed6ae25bbbce94ca4b47caea3f8",
+        "fe6680b50a0e0db921561225b0121a7f2c68336abd30fb2c53610ade7e0708dc",
+        "d777843f8ea83dcda5136883b3d9456eb2de1e1a3e5469a58d8dc7b918d097db",
+        "49f44da815124193fc453eda55e3c5917b8d58a2e1b91806bac6534b456fa5ef"
+      ]
+    },
+    "fruits__base": {
+      "files": [
+        "017.jpg",
+        "037.jpg",
+        "038.jpg",
+        "047.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "eb86372532d52b320576bcacd0a546b619d41f8f0e8e0f4a5a036dbd4132ee83",
+        "1438d5a8f9e3b65843874ea8f83da4f739206dc969ddcce0bb1520c734a46dda",
+        "0b0ff76fd7e841a8d54f3a6e235beeb309750869be548f73709b2af17d37d6b3",
+        "84bd7fca4c7d49673f1585af6bffc9f93c112704fee77bcc4f51d932798fdf97"
+      ]
+    },
+    "fruits__blurry_cd": {
+      "files": [
+        "017.jpg",
+        "037.jpg",
+        "038.jpg",
+        "047.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "a7c3630df9ba082f2682b3b7567021092f783d3dc76a5f9fc895cc0d8bd91adb",
+        "963eb3d701d3125bb8432c15b3ee737ffb270a1a47781675dc80e6767d40d6ef",
+        "7d2b2db83fb24bc76ae523e3b6d07ccd0685b6269c375ea1df0125da0b39a28a",
+        "dc67e78ece40ee66e1107a5e15cf22c00121dc3d5d1fa8b5ac6b7d678a620666"
+      ]
+    },
+    "fruits__cable_bg": {
+      "files": [
+        "017.jpg",
+        "037.jpg",
+        "038.jpg",
+        "047.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "29c157b15480f6b3c3bfd68fb1d20d334978941cac170fc9c7a491b70ba83546",
+        "1b3ea5ac76b306813341ab63955f92560b8eef57070f59c21de03e3e24daa426",
+        "f469ce16e21ad6e06bf6fb207c21ca60c40a1270154cba6e8483f0475b5226d8",
+        "dbca92ff101856fc08ae394704339c9bf544ec12a6c47efa589b260e2a1eeb67"
+      ]
+    },
+    "fruits__low_light_cd": {
+      "files": [
+        "017.jpg",
+        "037.jpg",
+        "038.jpg",
+        "047.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "16a03925a7072e74a320f625f1769d63cf8fd086357cc32c60c609e87ef2fbc4",
+        "a06c3126c8819bce5b6c11f6404633210cf80ff78b4f7ce32d85333b597c246d",
+        "88757a1ee7c0959a89c64370ad02a5b170cf9d50ea01d4fbbd21598453aebfc5",
+        "512308f1a589c85b955e40f9931b59ca2074980158ccc3d812479893dfc9b881"
+      ]
+    },
+    "fruits__mesh_bg": {
+      "files": [
+        "017.jpg",
+        "037.jpg",
+        "038.jpg",
+        "047.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "c7a42a007d8ce1e51c2cc5f742b8b7bf9676825dd517a929568c52974e307ca5",
+        "c49aa39a39430aea23fb0c7b1b02ee36e96749220e688720b43999bc5ff14417",
+        "973844c52720ceb954bb71540dfff6ecaae5733eecb8375945adde163e4fb110",
+        "463257bec4791b52994c90d545c850a8a3b54a3664ed54c7999083c6c73403ed"
+      ]
+    },
+    "ropes__base": {
+      "files": [
+        "000.jpg",
+        "022.jpg",
+        "038.jpg",
+        "041.jpg"
+      ],
+      "source": "manual_category",
+      "sha256": [
+        "0a221561f41396b2053a4198f88108f5e5eea370413d3edd54fd07ff563eaecf",
+        "ba2645f0de2f9578b9168a334c557d2fb46916fc9f307f3b22a2870f73d255b8",
+        "b6ed805b5e4b0c5eed87c9acb40cb36ef6a5978e5adf0a778464aad22838f6fe",
+        "ec2551156da1fdf9902c1c363d9da44da6ed25ea4245f71804c51e0aaa1bcf10"
+      ]
+    },
+    "ropes__blurry_cd": {
+      "files": [
+        "000.jpg",
+        "022.jpg",
+        "038.jpg",
+        "041.jpg"
+      ],
+      "source": "manual_category",
+      "sha256": [
+        "3f7cbc8333648319b4e2fee3a7b669fcb43838a29006f54672c54ed43dafd317",
+        "754598e1f62d24e4be9dd09871808f98f82af2b0221c17334d3d2dcef2042680",
+        "7e0dbcd618c1235867707658d90ae1dfd86760aa2bf3f0c5ef478c7871514d80",
+        "7a936c642471247c3db18ff5c34778de5e8c489792ef8a5e8c0eda0cff4648b6"
+      ]
+    },
+    "ropes__cable_bg": {
+      "files": [
+        "000.jpg",
+        "022.jpg",
+        "038.jpg",
+        "041.jpg"
+      ],
+      "source": "manual_category",
+      "sha256": [
+        "27e1251ee214f9684575b344ee243964bb4a84fea26175d54018659465ef5d01",
+        "b4ce31c5c2e7151308fba0431de17113df753354d4614a2c8ed8e603eb46cc44",
+        "b11790baa8001f090eb5403939dc7e3fbc3806a0d2bb2fbff597ff956b2cb1bb",
+        "33bb8bd7e5b94fb70b054c39ce09cc41e9bb4de7264d8e2bf985fd2b04bba711"
+      ]
+    },
+    "ropes__low_light_cd": {
+      "files": [
+        "000.jpg",
+        "022.jpg",
+        "038.jpg",
+        "041.jpg"
+      ],
+      "source": "manual_category",
+      "sha256": [
+        "1f5dc5096ca6777ba11ec0ac34476c47c6017970f642baf77dd530b7877cd713",
+        "3a90b038ec4e8df0ba5762699bd5dea5434452e05b922d5974276a2be74d45ed",
+        "b8d505fe436faff310d44b60a9fd8cd2463e42f82cb87af98da249943bb949cf",
+        "ca6ecb7058162ae1c86046ccff2082a9fb5d2107bc0ae8725950e00a873a0c8e"
+      ]
+    },
+    "ropes__mesh_bg": {
+      "files": [
+        "000.jpg",
+        "022.jpg",
+        "038.jpg",
+        "041.jpg"
+      ],
+      "source": "manual_category",
+      "sha256": [
+        "1ffb85363db66fe5db8107876658ec1865e5e7d99759bf30508d07bcbc731a54",
+        "6011beb20e2084f80b7ba99d0bf3c7acad77ccc7ecf7a14933234e660e30d8aa",
+        "c6cc6743cd085ece62e570779c91708caf49d49596c1ba5b0114b88749e1c271",
+        "d80012fd78a60d32fcfb196c8e26d7f82977732aebfd6ffb2834e073a5a68844"
+      ]
+    },
+    "stationery__base": {
+      "files": [
+        "022.jpg",
+        "035.jpg",
+        "036.jpg",
+        "039.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "5e41b49b37b94f4fe2f6a64c8425b4a8e85d18746f37ef785b09d2fbd7a0849b",
+        "5230aad2ffb765267b769c1858acc084275a166554ccb57b7ae2c9b76c870f33",
+        "72931dc657f8a44d1898353c0c8a5f455f3af0fcac84c6d171825959c641ee9a",
+        "5c98cb359ee62ff1e16b32c4318efae0bf0e35fac441522368bfc7024161245b"
+      ]
+    },
+    "stationery__blurry_cd": {
+      "files": [
+        "022.jpg",
+        "035.jpg",
+        "036.jpg",
+        "039.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "dbcd3f5ec9587fe2b9c5243c05e3bdfc194edd60bfc9c8398792384bee6e6710",
+        "5be3adba2a12f4b548ed7d3f36276f487d32e25af30ecb725c55a4392c6429f0",
+        "47cc0c7aec9e99b1efebe728af77eb10dc856d62e1b251dd7877e36af0b58422",
+        "7441b4da56b93c0231e94627e0b0002e7bb26853d3b2bac115f4984a4bb8f294"
+      ]
+    },
+    "stationery__cable_bg": {
+      "files": [
+        "022.jpg",
+        "035.jpg",
+        "036.jpg",
+        "039.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "97f52acf3504890d99f6aad7c4a5251d31ffa191980afe64e8e823418066782a",
+        "e4ebd661de3306ae59579ba9825c1d8df06c07d305ea6e759578a4a66a93e4a6",
+        "b3a69d2221a87583803f94c3dd0be549439f38f754d794d75df3cfdd7383b4d8",
+        "e82ca82cb6076a38e42cbf5347485a993dd3c12de3c754978589f903d9e3ca7c"
+      ]
+    },
+    "stationery__low_light_cd": {
+      "files": [
+        "022.jpg",
+        "035.jpg",
+        "036.jpg",
+        "039.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "9c090ba1a81c6e71bd8c031e4cd5a4a5af49ee73f6381064e8fec7cb1f4aa454",
+        "19436311ee128c44c4909a5b68792662331233d2cd66368ae93634b9c21be554",
+        "41b417b984c12f21637152daa7b4318734f5805b2140473959c84d43830910c4",
+        "8bb874114d2de1966ee1d18655bb5da49b0cae6951f7e5164fb5f814b0789f66"
+      ]
+    },
+    "stationery__mesh_bg": {
+      "files": [
+        "022.jpg",
+        "035.jpg",
+        "036.jpg",
+        "039.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "25e7a2620fcfdbf5ba83f84f53f33aa6f09ae5dec5e7bf6efd93a61c12c7ed68",
+        "e80e9b371a821c13226f104d33fbbb0f9760787cb00050e8484ab16ddf079274",
+        "6da28cb98345af461d9067413c4a3bbfb089f5bd1a6f851e13f47c2e6eb4a5d3",
+        "80e0851be92abdbad1965a88dfb3ccaf940c604a62ba0931461db47f8529fea7"
+      ]
+    },
+    "sticks__base": {
+      "files": [
+        "000.jpg",
+        "011.jpg",
+        "031.jpg",
+        "042.jpg"
+      ],
+      "source": "manual_category",
+      "sha256": [
+        "0609b34421adf72d9b090eeb935cf9006b139f8f78acd786f8604b5d124f5a27",
+        "5c6dcc87415d758329a3d7f31596e2184488c033951e8417193f42151bfd78ed",
+        "cf1128b6e71c7f61f5496b3e5216241fe05a4e262fda43d54469712f9847ed34",
+        "c41a038d1d4dc8f519038d06b246b5e7348f13d211bd8de939b36903fb482f89"
+      ]
+    },
+    "sticks__blurry_cd": {
+      "files": [
+        "000.jpg",
+        "011.jpg",
+        "031.jpg",
+        "042.jpg"
+      ],
+      "source": "manual_category",
+      "sha256": [
+        "838eab175eab5ae6bff635dcddc2e16c0a0253543de4567bc653177f80711885",
+        "850b4212cf624e451b9f9d5fb329816d9c3b7008cfe0c505e241a52edb43b73e",
+        "1cb542f4eafdf1d8d9e50783ecca4478e07d15ae3050d9f4d0b9a3fa38268048",
+        "b5f833f85a691b9d5cfdf93db4353e9042e84a0a767bbcd62df1d4c37c70e991"
+      ]
+    },
+    "sticks__cable_bg": {
+      "files": [
+        "000.jpg",
+        "011.jpg",
+        "031.jpg",
+        "042.jpg"
+      ],
+      "source": "manual_category",
+      "sha256": [
+        "3e7301beb0a66abd34d046d087b531fdc42d72a966dc64e15da7840037edafa4",
+        "79bb6ad30cc88b3b3029fd6f45e68aacff234a796e22b5618b694ba82bdc53d8",
+        "df6669b9037ad7e3122aeb10359088c94ed8dc117c915efcd01abaf592a5400c",
+        "849b7f4ad53a0a4d762d997a4011cd65d049317bf831ee1e9ed7abba6315e5f4"
+      ]
+    },
+    "sticks__low_light_cd": {
+      "files": [
+        "000.jpg",
+        "011.jpg",
+        "031.jpg",
+        "042.jpg"
+      ],
+      "source": "manual_category",
+      "sha256": [
+        "5e643f988fe7d32d106f5eff808f5c11264e2fb21d86ff7d0627e9c378782fd1",
+        "f653fdc57f3e75bd235e284592ba44b6953c5abeb4ce5dab9608724d5d17e2de",
+        "342d1d246a4fe238d7286febf45155b9b3c9f08834df85b2dced5c665fab3339",
+        "e181582e9cf92926fb0d340e6d457e97152acff6958c313d0a2cfa91212839a5"
+      ]
+    },
+    "sticks__mesh_bg": {
+      "files": [
+        "000.jpg",
+        "011.jpg",
+        "031.jpg",
+        "042.jpg"
+      ],
+      "source": "manual_category",
+      "sha256": [
+        "389a16e607380abf9cdd2c9961a4f2de140a0a34b6d48a38e6d45e7983ba8aba",
+        "7ec7211cbb23109048a366cb08d6e952b563959c399dfd704bfcae7958e45657",
+        "ba3674c037e44ddfa1a6bab41480456bfae9ab76f509ab03fc94bab5cfb9ec70",
+        "ecbcdc15bb130086804fc8ec1c89d5d4f5ed91fde25d206fbb9e1ecaef4ac380"
+      ]
+    },
+    "tapes__base": {
+      "files": [
+        "018.jpg",
+        "041.jpg",
+        "043.jpg",
+        "047.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "6eeff4d36089021a4818e571b46a4d755f4de7ac1c4b348d4eddcb624b53433b",
+        "2148e60598d26c4056b0063e4df5ed5b5180f8813a857b3fa53c61a2b9bb1e76",
+        "b2d39810417212eef85a96a6006aa502715ae6b8e3052c7b156b96872693025a",
+        "dc9f9ad776ee773cf2424dc47bb0c345799b4e9600491e647bd3af752e48f615"
+      ]
+    },
+    "tapes__blurry_cd": {
+      "files": [
+        "018.jpg",
+        "041.jpg",
+        "043.jpg",
+        "047.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "6df8b59f22917aba6eba4c2e8293759d6a0e32817495fd9c33df9d73acb5ddd6",
+        "0867e3db386cfef1b4a38bf3937a0f94089fa2771244461749cf0d20f987a91a",
+        "7e01d89483dd3c250900d14f214b6f46b2a6871eebe4e7c4823cfa6f161844eb",
+        "136244279c97d8be734eb72126ab0fdfb7a3cc3a0831e3870b2ef0b336e54f89"
+      ]
+    },
+    "tapes__cable_bg": {
+      "files": [
+        "018.jpg",
+        "041.jpg",
+        "043.jpg",
+        "047.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "5f700d5755e619f2f778d873571e5d5e612649a5ca539fcff1c6f86dfc9801a2",
+        "019a96e7647ab8d490947638dc6f89b0e51fc2505e45b29576c07b69721db9af",
+        "b21cb227e1774d9b9b3f71d3ad2506ddc1d73ad6f8abfb70befb830f076f4e9e",
+        "31aef958bbdd156d35adf83d5e5a3a9380e6f923984a1d11844d8d86f78939ae"
+      ]
+    },
+    "tapes__low_light_cd": {
+      "files": [
+        "018.jpg",
+        "041.jpg",
+        "043.jpg",
+        "047.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "9ae0979955f502e3739519d96c47e3b72cef830844cf887744660671f3ffbfdf",
+        "334dd3e13ba12347fa4a27c136fda9e83d809d8637591c81386f062e9e064da8",
+        "ef59a3759f1bb031d3eb0726ec335b181602358f124e474c492013d4e12955fd",
+        "d543493c6de94a42c350e300b9792f253a5b010d2acaf7df3b6cb0c5511ef084"
+      ]
+    },
+    "tapes__mesh_bg": {
+      "files": [
+        "018.jpg",
+        "041.jpg",
+        "043.jpg",
+        "047.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "a8ff4ff883d42a75ddb4f740b1dc89bc3da0671c9b1fbcdd2a72a840d63b462c",
+        "98772b0a5ce03a3f49561abeba3fba6fff8b056345a372178bfebd10030ad041",
+        "26854ae943b421a6611e6d55c84fef93472760112a47df2c514c1487bd6b0dba",
+        "17ce0609f7cd555bc833ab5be4c053eb318948c9b596b44da20b170d1940ba8e"
+      ]
+    },
+    "tools__base": {
+      "files": [
+        "007.jpg",
+        "013.jpg",
+        "025.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "ddd3261478e1d2009dc1f65bb019c9361f3a355f86ee6965a0bf52261285b617",
+        "98f0a5f767e47a485691d2568a5b5dea55121e7dd6b5c18998267ba8eb067e28",
+        "a2c611064d69c61a1641a47ff48b811bdc89e895fdbbac89dcf8125e865a5912",
+        "8d556b6cd3933c96753aac9eaebc620194c9d856b478345eb2398fc7e583a4e4"
+      ]
+    },
+    "tools__blurry_cd": {
+      "files": [
+        "007.jpg",
+        "013.jpg",
+        "025.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "ce101f7d19304a715f0ef3821623080647f11ec577e1d3d5459814f41ec0baec",
+        "7c7e9f462f3a366370a0d7cd5b8a2f48110be0baf12d0539f8b41dc59189c09d",
+        "dab1316ed100d337fd33393b1a965182606daaff42c7bd5bdde6cbdcd878ebdb",
+        "4bb53e2cf4eb4267a747d55a5fc80c3bbbaa79a58dff5029cfd5aa636c4ff443"
+      ]
+    },
+    "tools__cable_bg": {
+      "files": [
+        "007.jpg",
+        "013.jpg",
+        "025.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "f1dd1ac663ed3d9d8e841d6482b76841065585d3654c51a54c3c3402955192e5",
+        "148362309ed432fa784a12e638109064d92ebf14f1fcd00c12486dd0887be5ee",
+        "deac1985a21dffd7d54a2cda457bf2f1a4fec93151ed82742bf2e7f0f4eaeb56",
+        "91306b8549c87e3c1e68e1f5b45174821a2db4611e3ae6fa11e5f2358b169738"
+      ]
+    },
+    "tools__low_light_cd": {
+      "files": [
+        "007.jpg",
+        "013.jpg",
+        "025.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "9a41b865b062ce53d85a89710bdec42a6b640c2c2c5dd4d17d876a6e7844f073",
+        "2310f53c58321f3e4c25e822c6f40d2448ee741fe430900c4ef1f52d12963d55",
+        "299a394421607630496956455b17c0889977deaa986924c12dac023f8053cb64",
+        "1126d242ea7b41bb5f8165824d7ea412d3907f629ecc682f7eeb661164ae3569"
+      ]
+    },
+    "tools__mesh_bg": {
+      "files": [
+        "007.jpg",
+        "013.jpg",
+        "025.jpg",
+        "044.jpg"
+      ],
+      "source": "saved_json",
+      "sha256": [
+        "ab66865e26d29a398262473e1d9d206b06503d60004a80363f103bc3beb75aa0",
+        "b719664e3bcf8823ad24c935faecac1f4da1f7447e46729249cf6bf80a144929",
+        "c2dcdf22a5e389128412dda73731d7a6bf9996bcc8dff84cf65f03b91f644520",
+        "f32fde5cc29e4816c88e01174caeab17a8eab8a8507c5262687657658daa0d9b"
+      ]
+    }
+  }
+}

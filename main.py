@@ -12,6 +12,7 @@ from train import train
 from validate import validate
 from datasets.mvtec import MVTEC, MVTECANO
 from datasets.visa import VISA, VISAANO
+from datasets.vidad import DEFAULT_REFERENCE_JSON, VIDAD, read_reference_tasks
 from datasets.btad import BTAD
 from datasets.mvtec_3d import MVTEC3D
 from datasets.mpdd import MPDD
@@ -35,7 +36,9 @@ warnings.filterwarnings('ignore')
 
 TOTAL_SHOT = 4  # total few-shot reference samples
 #FIRST_STAGE_EPOCH = args.first_epoch
-SETTINGS = {'visa_to_mvtec': VISA_TO_MVTEC, 'mvtec_to_visa': MVTEC_TO_VISA,
+SETTINGS = {'mvtec_to_vidad': {'seen': MVTEC.CLASS_NAMES, 'unseen': VIDAD.CLASS_NAMES},
+            'visa_to_vidad': {'seen': VISA.CLASS_NAMES, 'unseen': VIDAD.CLASS_NAMES},
+            'visa_to_mvtec': VISA_TO_MVTEC, 'mvtec_to_visa': MVTEC_TO_VISA,
             'mvtec_to_btad': MVTEC_TO_BTAD, 'mvtec_to_mvtec3d': MVTEC_TO_MVTEC3D,
             'mvtec_to_mpdd': MVTEC_TO_MPDD, 'mvtec_to_mvtecloco': MVTEC_TO_MVTECLOCO,
             'mvtec_to_brats': MVTEC_TO_BRATS,'mvtec_to_mvtec':MVTEC_TO_MVTEC, 'visa_to_visa':VISA_TO_VISA, 'capsules_to_capsules': CAPSULES_TO_CAPSULES}
@@ -86,6 +89,42 @@ def main(args):
         raise ValueError(f"Dataset setting must be in {SETTINGS.keys()}, but got {args.setting}.")
     image_size = get_feature_image_size(args)
 
+    reference_tasks = None
+    eval_class_names = CLASSES['unseen']
+    if args.setting.endswith("_to_vidad"):
+        reference_tasks = read_reference_tasks(args.reference_json, args.class_name)
+        eval_class_names = list(reference_tasks)
+    elif args.class_name:
+        if args.class_name not in eval_class_names:
+            raise ValueError(f"Class {args.class_name!r} is not in setting {args.setting}.")
+        eval_class_names = [args.class_name]
+
+    encoder, feat_dims = build_feature_encoder(args)
+    if len(feat_dims) != args.feature_levels:
+        raise ValueError(
+            f"feature_levels={args.feature_levels} does not match encoder outputs {len(feat_dims)}. "
+            "For clip_raw, keep --feature_levels 3 with the default three --clip_layers."
+        )
+    checkpoint = torch.load(args.eval_checkpoint, map_location="cpu") if args.eval_checkpoint else None
+    use_vqops = not args.disable_vqops and (checkpoint is None or "vq_ops" in checkpoint)
+    print("[VQOps] use_vqops:", use_vqops)
+    vq_ops = None
+    if use_vqops:
+        vq_ops = MultiScaleVQ(num_embeddings=args.num_embeddings, channels=feat_dims).to(args.device)
+    constraintor = MultiScaleConv(feat_dims).to(args.device)
+    estimators = [load_flow_model(args, dim).to(args.device) for dim in feat_dims]
+
+    if checkpoint is not None:
+        constraintor.load_state_dict(checkpoint["constraintor"])
+        if len(checkpoint["estimators"]) != len(estimators):
+            raise ValueError("Checkpoint and encoder have different numbers of feature levels.")
+        for model, weights in zip(estimators, checkpoint["estimators"]):
+            model.load_state_dict(weights)
+        if vq_ops is not None:
+            vq_ops.load_state_dict(checkpoint["vq_ops"])
+        evaluate(args, encoder, vq_ops, constraintor, estimators, eval_class_names, reference_tasks)
+        return
+
     if args.classes == 'capsules':  # from mvtec to other datasets  # from mvtec to other datasets
         train_dataset1 = CAPSULES(args.train_dataset_dir, class_name=CLASSES['seen'], train=True, 
                                normalize="w50",
@@ -126,31 +165,16 @@ def main(args):
         train_loader2 = DataLoader(
             train_dataset2, batch_size=args.batch_size, shuffle=True, num_workers=8, drop_last=True
         )
-    encoder, feat_dims = build_feature_encoder(args)
-    if len(feat_dims) != args.feature_levels:
-        raise ValueError(
-            f"feature_levels={args.feature_levels} does not match encoder outputs {len(feat_dims)}. "
-            "For clip_raw, keep --feature_levels 3 with the default three --clip_layers."
-        )
     boundary_ops = BoundaryAverager(num_levels=args.feature_levels)
-    use_vqops = not args.disable_vqops
-    print("[VQOps] use_vqops:", use_vqops)
-    vq_ops = None
     optimizer_vq = None
     scheduler_vq = None
     if use_vqops:
-        vq_ops = MultiScaleVQ(num_embeddings=args.num_embeddings, channels=feat_dims).to(args.device)
         optimizer_vq = torch.optim.Adam(vq_ops.parameters(), lr=args.lr, weight_decay=0.0005)
         scheduler_vq = torch.optim.lr_scheduler.MultiStepLR(optimizer_vq, milestones=[70, 90], gamma=0.1)
-    
-    constraintor = MultiScaleConv(feat_dims).to(args.device)
-    # weight_decay is the l2 weight penalty lambda, weight_decay = lambda / 2
+
     optimizer0 = torch.optim.Adam(constraintor.parameters(), lr=args.lr, weight_decay=0.0005)
     scheduler0 = torch.optim.lr_scheduler.MultiStepLR(optimizer0, milestones=[70, 90], gamma=0.1)
     
-    # Normflow decoder
-    estimators = [load_flow_model(args, feat_dim) for feat_dim in feat_dims]
-    estimators = [decoder.to(args.device) for decoder in estimators]
     params = list(estimators[0].parameters())
     for l in range(1, args.feature_levels):
         params += list(estimators[l].parameters())
@@ -244,68 +268,7 @@ def main(args):
         print(f"Epoch[{epoch}/{args.epochs}]: train_loss: {train_loss_total / total_num}")
         
         if (epoch + 1) % args.eval_freq == 0:
-            s1_res, s2_res, s_res = [], [], []
-            test_ref_features = load_mc_reference_features(args.test_ref_feature_dir, CLASSES['unseen'], args.device, args.num_ref_shot)
-            for class_name in CLASSES['unseen']:
-                if args.classes == 'capsules':
-                    test_dataset = CAPSULES(args.test_dataset_dir, class_name=class_name, train=False,
-                                         normalize='w50',
-                                         img_size=image_size, crp_size=image_size, msk_size=image_size, msk_crp_size=image_size)
-                elif class_name in MVTEC.CLASS_NAMES:
-                    test_dataset = MVTEC(args.test_dataset_dir, class_name=class_name, train=False,
-                                         normalize='w50',
-                                         img_size=image_size, crp_size=image_size, msk_size=image_size, msk_crp_size=image_size)
-                elif class_name in VISA.CLASS_NAMES:
-                    test_dataset = VISA(args.test_dataset_dir, class_name=class_name, train=False,
-                                        normalize='w50',
-                                        img_size=image_size, crp_size=image_size, msk_size=image_size, msk_crp_size=image_size)
-                elif class_name in BTAD.CLASS_NAMES:
-                    test_dataset = BTAD(args.test_dataset_dir, class_name=class_name, train=False,
-                                        normalize='w50',
-                                        img_size=image_size, crp_size=image_size, msk_size=image_size, msk_crp_size=image_size)
-                elif class_name in MVTEC3D.CLASS_NAMES:
-                    test_dataset = MVTEC3D(args.test_dataset_dir, class_name=class_name, train=False,
-                                           normalize='w50',
-                                           img_size=image_size, crp_size=image_size, msk_size=image_size, msk_crp_size=image_size)
-                elif class_name in MPDD.CLASS_NAMES:
-                    test_dataset = MPDD(args.test_dataset_dir, class_name=class_name, train=False,
-                                        normalize='w50',
-                                        img_size=image_size, crp_size=image_size, msk_size=image_size, msk_crp_size=image_size)
-                elif class_name in MVTECLOCO.CLASS_NAMES:
-                    test_dataset = MVTECLOCO(args.test_dataset_dir, class_name=class_name, train=False,
-                                        normalize='w50',
-                                        img_size=image_size, crp_size=image_size, msk_size=image_size, msk_crp_size=image_size)
-                elif class_name in BRATS.CLASS_NAMES:
-                    test_dataset = BRATS(args.test_dataset_dir, class_name=class_name, train=False,
-                                           normalize='w50',
-                                           img_size=image_size, crp_size=image_size, msk_size=image_size, msk_crp_size=image_size)
-                else:
-                    raise ValueError('Unrecognized class name: {}'.format(class_name))
-                test_loader = DataLoader(
-                    test_dataset, batch_size=1, shuffle=False, num_workers=8, drop_last=False
-                )
-                metrics = validate(args, encoder, vq_ops, constraintor, estimators, test_loader, test_ref_features[class_name], args.device, class_name)
-                img_auc, img_ap, img_f1_score, pix_auc, pix_ap, pix_f1_score, pix_aupro = metrics['scores']
-                
-                print("Epoch: {}, Class Name: {}, Image AUC | AP | F1_Score: {} | {} | {}, Pixel AUC | AP | F1_Score | AUPRO: {} | {} | {} | {}".format(
-                    epoch, class_name, img_auc, img_ap, img_f1_score, pix_auc, pix_ap, pix_f1_score, pix_aupro))
-                s1_res.append(metrics['scores1'])
-                s2_res.append(metrics['scores2'])
-                s_res.append(metrics['scores'])
-            
-            s1_res = np.array(s1_res)
-            s2_res = np.array(s2_res)
-            s_res = np.array(s_res)
-            img_auc1, img_ap1, img_f1_score1, pix_auc1, pix_ap1, pix_f1_score1, pix_aupro1 = np.mean(s1_res, axis=0)
-            img_auc2, img_ap2, img_f1_score2, pix_auc2, pix_ap2, pix_f1_score2, pix_aupro2 = np.mean(s2_res, axis=0)
-            img_auc, img_ap, img_f1_score, pix_auc, pix_ap, pix_f1_score, pix_aupro = np.mean(s_res, axis=0)
-            print('(Logps) Average Image AUC | AP | F1_Score: {:.3f} | {:.3f} | {:.3f}, Average Pixel AUC | AP | F1_Score | AUPRO: {:.3f} | {:.3f} | {:.3f} | {:.3f}'.format(
-                img_auc1, img_ap1, img_f1_score1, pix_auc1, pix_ap1, pix_f1_score1, pix_aupro1))
-            print('(BScores) Average Image AUC | AP | F1_Score: {:.3f} | {:.3f} | {:.3f}, Average Pixel AUC | AP | F1_Score | AUPRO: {:.3f} | {:.3f} | {:.3f} | {:.3f}'.format(
-                img_auc2, img_ap2, img_f1_score2, pix_auc2, pix_ap2, pix_f1_score2, pix_aupro2))
-            print('(Merged) Average Image AUC | AP | F1_Score: {:.3f} | {:.3f} | {:.3f}, Average Pixel AUC | AP | F1_Score | AUPRO: {:.3f} | {:.3f} | {:.3f} | {:.3f}'.format(
-                img_auc, img_ap, img_f1_score, pix_auc, pix_ap, pix_f1_score, pix_aupro))
-            
+            img_auc = evaluate(args, encoder, vq_ops, constraintor, estimators, eval_class_names, reference_tasks, epoch)
             if img_auc > best_img_auc:
                 os.makedirs(args.checkpoint_path, exist_ok=True)
                 best_img_auc = img_auc
@@ -317,32 +280,73 @@ def main(args):
                 #torch.save(state_dict, os.path.join(args.checkpoint_path, f'{args.setting}_checkpoints.pth'))
 
 
-def load_mc_reference_features(root_dir: str, class_names, device: torch.device, num_shot=4):
+def evaluate(args, encoder, vq_ops, constraintor, estimators, class_names, reference_tasks, epoch=None):
+    image_size = get_feature_image_size(args)
+    results = {"scores1": [], "scores2": [], "scores": []}
+    for class_name in class_names:
+        if reference_tasks is not None:
+            test_dataset = VIDAD(args.test_dataset_dir, class_name, img_size=image_size)
+        else:
+            datasets = (MVTEC, VISA, BTAD, MVTEC3D, MPDD, MVTECLOCO, BRATS)
+            dataset_class = CAPSULES if args.classes == "capsules" else next(
+                (dataset for dataset in datasets if class_name in dataset.CLASS_NAMES), None
+            )
+            if dataset_class is None:
+                raise ValueError(f"Unrecognized class name: {class_name}")
+            test_dataset = dataset_class(
+                args.test_dataset_dir, class_name=class_name, train=False, normalize="w50",
+                img_size=image_size, crp_size=image_size, msk_size=image_size, msk_crp_size=image_size,
+            )
+        test_loader = DataLoader(
+            test_dataset, batch_size=1, shuffle=False, num_workers=args.eval_workers, drop_last=False
+        )
+        total_shot = len(reference_tasks[class_name]) if reference_tasks is not None else None
+        refs = load_mc_reference_features(args.test_ref_feature_dir, [class_name], args.device,
+                                          args.num_ref_shot, total_shot)[class_name]
+        metrics = validate(args, encoder, vq_ops, constraintor, estimators, test_loader, refs, args.device, class_name)
+        for key in results:
+            results[key].append(metrics[key])
+        prefix = f"Epoch: {epoch}, " if epoch is not None else ""
+        print(f"{prefix}Class Name: {class_name}, {format_metrics(metrics['scores'])}")
+
+    for key, label in (("scores1", "Logps"), ("scores2", "BScores"), ("scores", "Merged")):
+        print(f"({label}) {format_metrics(np.mean(results[key], axis=0), 'Average ')}")
+    return np.mean(results["scores"], axis=0)[0]
+
+
+def format_metrics(values, prefix=""):
+    image = " | ".join(f"{v:.3f}" for v in values[:3])
+    message = f"{prefix}Image AUC | AP | F1_Score: {image}"
+    if len(values) > 3:
+        pixel = " | ".join(f"{v:.3f}" for v in values[3:])
+        message += f", {prefix}Pixel AUC | AP | F1_Score | AUPRO: {pixel}"
+    return message
+
+
+def load_mc_reference_features(root_dir: str, class_names, device: torch.device, num_shot=4, total_shot=None):
+    if total_shot is not None and not 1 <= num_shot <= total_shot:
+        raise ValueError(f"num_ref_shot must be between 1 and {total_shot}, got {num_shot}")
     refs = {}
     for class_name in class_names:
-        layer1_refs = np.load(os.path.join(root_dir, class_name, 'layer1.npy'))
-        layer2_refs = np.load(os.path.join(root_dir, class_name, 'layer2.npy'))
-        layer3_refs = np.load(os.path.join(root_dir, class_name, 'layer3.npy'))
-        
-        layer1_refs = torch.from_numpy(layer1_refs).to(device)
-        layer2_refs = torch.from_numpy(layer2_refs).to(device)
-        layer3_refs = torch.from_numpy(layer3_refs).to(device)
-        
-        K1 = (layer1_refs.shape[0] // TOTAL_SHOT) * num_shot
-        layer1_refs = layer1_refs[:K1, :]
-        K2 = (layer2_refs.shape[0] // TOTAL_SHOT) * num_shot
-        layer2_refs = layer2_refs[:K2, :]
-        K3 = (layer3_refs.shape[0] // TOTAL_SHOT) * num_shot
-        layer3_refs = layer3_refs[:K3, :]
-        
-        refs[class_name] = (layer1_refs, layer2_refs, layer3_refs)
-    
+        layers = []
+        for level in range(1, 4):
+            path = os.path.join(root_dir, class_name, f"layer{level}.npy")
+            features = np.load(path)
+            if total_shot is not None and (features.ndim != 2 or not len(features) or len(features) % total_shot):
+                raise ValueError(f"{path}: expected a 2D array with equal patch counts for {total_shot} shots")
+            keep = len(features) // (total_shot or TOTAL_SHOT) * num_shot
+            layers.append(torch.from_numpy(features[:keep]).to(device))
+        refs[class_name] = tuple(layers)
     return refs
-                    
-                    
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument('--setting', type=str, default="visa_to_mvtec")
+    parser.add_argument('--reference_json', default=DEFAULT_REFERENCE_JSON, help="VID-AD reference manifest")
+    parser.add_argument('--class_name', help="Evaluate a single target class or VID-AD task")
+    parser.add_argument('--eval_checkpoint', help="Evaluate a saved main.py checkpoint without training")
+    parser.add_argument('--eval_workers', type=int, default=8)
     parser.add_argument('--classes', type=str, default="none")
     parser.add_argument('--train_dataset_dir', type=str, default="")
     parser.add_argument('--test_dataset_dir', type=str, default="")
