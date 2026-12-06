@@ -66,6 +66,18 @@ class LogicalSproTest(unittest.TestCase):
         expected = [max(0, limit - 2 / 14) / limit for limit in FPR_LIMITS]
         np.testing.assert_allclose(list(result.values()), expected)
 
+    def test_original_masks_alongside_merged_masks(self):
+        original = self.root / "pushpins/ground_truth_original/logical_anomalies/007"
+        original.parent.mkdir(parents=True)
+        self.gt.rename(original)
+        Image.fromarray(np.maximum(self.first, self.second)).save(self.gt.with_suffix(".png"))
+
+        dataset = LogicalLocoTest(self.root, "pushpins")
+        self.assertEqual(dataset.channel_paths[1], (original / "000.png", original / "001.png"))
+        regions = list(dataset.regions(1))
+        np.testing.assert_array_equal(regions[0][0], self.first != 0)
+        np.testing.assert_array_equal(regions[1][0], self.second != 0)
+
     def test_flattened_masks_are_rejected(self):
         self.gt.rename(self.gt.with_name("old"))
         Image.fromarray(self.first).save(self.gt.with_suffix(".png"))

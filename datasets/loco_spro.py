@@ -16,6 +16,9 @@ class LogicalLocoTest(Dataset):
         with config_path.open(encoding="utf-8") as file:
             configs = json.load(file)
         self.defects = {entry["pixel_value"]: entry for entry in configs}
+        logical_gt = class_root / "ground_truth_original" / "logical_anomalies"
+        if not logical_gt.is_dir():
+            logical_gt = class_root / "ground_truth" / "logical_anomalies"
         self.image_paths = []
         self.anomaly_types = []
         self.channel_paths = []
@@ -28,7 +31,7 @@ class LogicalLocoTest(Dataset):
             for path in paths:
                 channels = ()
                 if subset == "logical_anomalies":
-                    gt = class_root / "ground_truth" / subset / path.stem
+                    gt = logical_gt / path.stem
                     channels = tuple(sorted(gt.glob("*.png")))
                     if not channels:
                         raise FileNotFoundError(f"Expected original per-defect PNGs in {gt}")
