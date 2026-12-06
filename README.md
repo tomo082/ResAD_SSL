@@ -285,7 +285,11 @@ To evaluate a saved `main_ib.py` checkpoint, use the original LOCO dataset
 with its per-object `defects_config.json` and one PNG per annotated defect.
 For example, the two annotations for a logical test image are stored as
 `<class>/ground_truth/logical_anomalies/<image_id>/000.png` and `001.png`.
-Point `--test_dataset_dir` directly at the fresh extraction. The legacy
+If the masks have been merged in `ground_truth`, keep the separate PNGs in
+`<class>/ground_truth_original/logical_anomalies/<image_id>/`. For each class,
+sPRO first looks for `ground_truth_original/logical_anomalies/` and otherwise
+uses the original nested layout under `ground_truth/logical_anomalies/`.
+Set `--test_dataset_dir` to the parent of the class directories. The legacy
 `rearange_dataset` helper removes the per-defect directories.
 
 ```bash
