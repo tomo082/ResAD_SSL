@@ -25,6 +25,7 @@ def validate(
     device,
     class_name,
     return_maps=False,
+    return_score_maps=False,
 ):
     if vq_ops is not None:
         vq_ops.eval()
@@ -129,6 +130,7 @@ def validate(
         metrics['test_imgs'] = np.concatenate(test_img_list, axis=0)
         metrics['labels'] = labels
         metrics['gt_masks'] = gt_masks
+    if return_maps or return_score_maps:
         metrics['score_maps_logps'] = scores1
         metrics['score_maps_bscores'] = scores2
         metrics['score_maps'] = scores
