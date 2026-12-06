@@ -14,6 +14,15 @@ from losses.utils import get_logp_a
 warnings.filterwarnings('ignore')
 
 
+def format_metrics(values, prefix=""):
+    image = " | ".join(f"{v:.3f}" for v in values[:3])
+    message = f"{prefix}Image AUC | AP | F1_Score: {image}"
+    if len(values) > 3:
+        pixel = " | ".join(f"{v:.3f}" for v in values[3:])
+        message += f", {prefix}Pixel AUC | AP | F1_Score | AUPRO: {pixel}"
+    return message
+
+
 def validate(
     args,
     encoder,

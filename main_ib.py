@@ -11,10 +11,11 @@ import torchvision.transforms as T
 from torch.utils.data import DataLoader
 
 from train import train2
-from validate import validate
+from validate import format_metrics, validate
 from datasets.mvtec import MVTEC, MVTECANO
 from datasets.visa import VISA, VISAANO
 from datasets.btad import BTAD
+from datasets.vidad import VIDAD
 from datasets.mvtec_3d import MVTEC3D
 from datasets.mpdd import MPDD
 from datasets.mvtec_loco import MVTECLOCO
@@ -37,7 +38,8 @@ warnings.filterwarnings('ignore')
 
 TOTAL_SHOT = 4  # total few-shot reference samples
 FIRST_STAGE_EPOCH = 1
-SETTINGS = {'visa_to_mvtec': VISA_TO_MVTEC, 'mvtec_to_visa': MVTEC_TO_VISA,
+SETTINGS = {'mvtec_to_vidad': {'seen': MVTEC.CLASS_NAMES, 'unseen': VIDAD.CLASS_NAMES},
+            'visa_to_mvtec': VISA_TO_MVTEC, 'mvtec_to_visa': MVTEC_TO_VISA,
             'mvtec_to_btad': MVTEC_TO_BTAD, 'mvtec_to_mvtec3d': MVTEC_TO_MVTEC3D,
             'mvtec_to_mpdd': MVTEC_TO_MPDD, 'mvtec_to_mvtecloco': MVTEC_TO_MVTECLOCO,
             'mvtec_to_brats': MVTEC_TO_BRATS, 'mvtec_to_mvtec': MVTEC_TO_MVTEC}
@@ -236,12 +238,10 @@ def main(args):
         
         if (epoch + 1) % args.eval_freq == 0:
             s1_res, s2_res, s_res = [], [], []
-            test_proto_features = load_mc_reference_features(args.test_ref_feature_dir, CLASSES['unseen'], args.device, args.num_ref_shot)
-            # 各クラスの評価結果とデータを一時的に保持する辞書
-            current_epoch_class_data_for_saving = {}
-                    
             for class_name_eval in CLASSES['unseen']:
-                if class_name_eval in MVTEC.CLASS_NAMES:
+                if args.setting == 'mvtec_to_vidad':
+                    test_dataset = VIDAD(args.test_dataset_dir, class_name_eval, normalize='imagebind')
+                elif class_name_eval in MVTEC.CLASS_NAMES:
                     test_dataset = MVTEC(args.test_dataset_dir, class_name=class_name_eval, train=False,
                                          normalize='imagebind',
                                          img_size=224, crp_size=224, msk_size=224, msk_crp_size=224)
@@ -274,30 +274,22 @@ def main(args):
                 test_loader = DataLoader(
                     test_dataset, batch_size=1, shuffle=False, num_workers=8, drop_last=False
                 )
-                metrics = validate(args, encoder, vq_ops, constraintor, estimators, test_loader, 
-                test_proto_features[class_name_eval], args.device, class_name_eval)      
-                #metrics = validate(args, encoder, vq_ops, constraintor, estimators, test_loader, test_proto_features[class_name], args.device, class_name)
-                img_auc, img_ap, img_f1_score, pix_auc, pix_ap, pix_f1_score, pix_aupro = metrics['scores']
-                
-                print("Epoch: {}, Class Name: {}, Image AUC | AP | F1_Score: {} | {} | {}, Pixel AUC | AP | F1_Score | AUPRO: {} | {} | {} | {}".format(
-                    epoch, class_name_eval, img_auc, img_ap, img_f1_score, pix_auc, pix_ap, pix_f1_score, pix_aupro))
+                refs = load_mc_reference_features(
+                    args.test_ref_feature_dir, [class_name_eval], args.device, args.num_ref_shot
+                )[class_name_eval]
+                metrics = validate(args, encoder, vq_ops, constraintor, estimators, test_loader,
+                                   refs, args.device, class_name_eval)
+                print(f"Epoch: {epoch}, Class Name: {class_name_eval}, {format_metrics(metrics['scores'])}")
                 s1_res.append(metrics['scores1'])
                 s2_res.append(metrics['scores2'])
                 s_res.append(metrics['scores'])
        
-            s1_res = np.array(s1_res)
-            s2_res = np.array(s2_res)
-            s_res = np.array(s_res)
-            img_auc1, img_ap1, img_f1_score1, pix_auc1, pix_ap1, pix_f1_score1, pix_aupro1 = np.mean(s1_res, axis=0)
-            img_auc2, img_ap2, img_f1_score2, pix_auc2, pix_ap2, pix_f1_score2, pix_aupro2 = np.mean(s2_res, axis=0)
-            img_auc, img_ap, img_f1_score, pix_auc, pix_ap, pix_f1_score, pix_aupro = np.mean(s_res, axis=0)
-            print('(Logps) Average Image AUC | AP | F1_Score: {:.3f} | {:.3f} | {:.3f}, Average Pixel AUC | AP | F1_Score | AUPRO: {:.3f} | {:.3f} | {:.3f} | {:.3f}'.format(
-                img_auc1, img_ap1, img_f1_score1, pix_auc1, pix_ap1, pix_f1_score1, pix_aupro1))
-            print('(BScores) Average Image AUC | AP | F1_Score: {:.3f} | {:.3f} | {:.3f}, Average Pixel AUC | AP | F1_Score | AUPRO: {:.3f} | {:.3f} | {:.3f} | {:.3f}'.format(
-                img_auc2, img_ap2, img_f1_score2, pix_auc2, pix_ap2, pix_f1_score2, pix_aupro2))
-            print('(Merged) Average Image AUC | AP | F1_Score: {:.3f} | {:.3f} | {:.3f}, Average Pixel AUC | AP | F1_Score | AUPRO: {:.3f} | {:.3f} | {:.3f} | {:.3f}'.format(
-                img_auc, img_ap, img_f1_score, pix_auc, pix_ap, pix_f1_score, pix_aupro))
-            
+            merged = np.mean(s_res, axis=0)
+            for label, values in (('Logps', np.mean(s1_res, axis=0)), ('BScores', np.mean(s2_res, axis=0)),
+                                  ('Merged', merged)):
+                print(f"({label}) {format_metrics(values, 'Average ')}")
+            img_auc = merged[0]
+
             if img_auc > best_img_auc: #pix_aupro > best_pro:
                 os.makedirs(args.checkpoint_path, exist_ok=True)
                 best_img_auc = img_auc #best_pro = pix_aupro
