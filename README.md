@@ -279,6 +279,42 @@ distribution score, and Merged is their arithmetic mean. Outputs are written
 under `<output_dir>/<dataset>/<class_name>/`, with aggregate `metrics.json`
 and `metrics.csv` stored in `<output_dir>/<dataset>/`.
 
+### Logical AUC-sPRO on MVTec LOCO AD
+
+To evaluate a saved `main_ib.py` checkpoint, use the original LOCO dataset
+with its per-object `defects_config.json` and one PNG per annotated defect.
+For example, the two annotations for a logical test image are stored as
+`<class>/ground_truth/logical_anomalies/<image_id>/000.png` and `001.png`.
+Point `--test_dataset_dir` directly at the fresh extraction. The legacy
+`rearange_dataset` helper removes the per-defect directories.
+
+```bash
+python eval_ib_heatmap.py --dataset mvtecloco --logical_spro \
+  --checkpoint /path/to/mvtec_to_mvtecloco_checkpoint.pth \
+  --test_dataset_dir /path/to/original/mvtec_loco_anomaly_detection \
+  --test_ref_feature_dir /path/to/ref_features/ib/mvtecloco_4shot \
+  --output_dir ./results --max_images 0 --device cuda:0
+```
+
+The logical evaluation reads only `test/logical_anomalies` and `test/good`
+before inference and score aggregation. Each raw PNG contributes one equally
+weighted defect, including overlapping annotations. Its nonzero pixel ID
+selects its absolute or relative saturation area. False positives are pooled
+over all good pixels and the background outside the union of logical masks.
+The input is resized across the entire frame to 224 × 224, and predicted maps
+are bilinearly resized back to the source image dimensions. Areas and overlaps
+are measured in original pixels. Existing reference features can be reused.
+
+Results are written to `<output_dir>/mvtecloco/logical_spro/metrics.csv` and
+`metrics.json`. Heatmaps are opt-in in this mode. The `Merged` row and `logical_auc_spro_fpr_0.05` column give
+the normalized area under the sPRO curve up to 5% FPR, on a 0–1 scale.
+The other official integration limits (1%, 10%, 30%, 100%) and the Logps and
+BScore branches are also reported. The Average row is the arithmetic mean
+across selected object classes. Integration uses all sPRO score breakpoints
+with linear interpolation, so small differences from the official evaluator's
+sampled thresholds are possible. For one category add `--class_name pushpins`.
+[Official metric and evaluation protocol](https://www.mvtec.com/research-teaching/datasets/mvtec-loco-ad)
+
 ## Citation
 
 If you find this repository useful, please consider citing our work:

@@ -14,6 +14,8 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
+from loco_spro import FPR_LIMITS, logical_auc_spro
+
 
 IMAGEBIND_MEAN = np.asarray(
     (0.48145466, 0.4578275, 0.40821073), dtype=np.float32
@@ -91,6 +93,8 @@ def parse_args():
         )
     )
     parser.add_argument("--dataset", required=True)
+    parser.add_argument("--logical_spro", action="store_true",
+                        help="Evaluate good + logical_anomalies with original MVTec LOCO multi-mask annotations.")
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--test_dataset_dir", required=True)
     parser.add_argument("--test_ref_feature_dir", required=True)
@@ -98,7 +102,7 @@ def parse_args():
     parser.add_argument("--class_name", default=None)
     parser.add_argument("--num_ref_shot", type=int, default=4)
     parser.add_argument("--total_ref_shot", type=int, default=4)
-    parser.add_argument("--max_images", type=int, default=-1)
+    parser.add_argument("--max_images", type=int, help="Heatmaps per class (default: 0 for --logical_spro, all otherwise).")
     parser.add_argument("--num_workers", type=int, default=4)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--overwrite", action="store_true")
@@ -119,7 +123,10 @@ def parse_args():
         default=DEFAULT_IMAGEBIND_CHECKPOINT,
         help="Path to imagebind_huge.pth.",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.max_images is None:
+        args.max_images = 0 if args.logical_spro else -1
+    return args
 
 
 def resolve_device(device_name):
@@ -154,12 +161,19 @@ def resolve_class_names(args, dataset_name, registry):
     return [args.class_name]
 
 
+def result_directory(args, dataset_name):
+    root = Path(args.output_dir).expanduser() / dataset_name
+    return root / "logical_spro" if getattr(args, "logical_spro", False) else root
+
+
 def validate_cli_args(args, dataset_name, class_names):
     if dataset_name not in DATASET_REGISTRY:
         supported = ", ".join(DATASET_REGISTRY)
         raise ValueError(
             f"Unsupported dataset '{args.dataset}'. Supported datasets: {supported}."
         )
+    if getattr(args, "logical_spro", False) and dataset_name != "mvtecloco":
+        raise ValueError("--logical_spro requires --dataset mvtecloco.")
     if args.backbone != "imagebind":
         raise ValueError("ImageBind evaluation requires --backbone imagebind.")
     if args.feature_levels != 4:
@@ -201,9 +215,9 @@ def validate_cli_args(args, dataset_name, class_names):
                 f"path: {path}"
             )
 
-    output_root = Path(args.output_dir).expanduser()
+    output_root = result_directory(args, dataset_name)
     try:
-        (output_root / dataset_name).mkdir(parents=True, exist_ok=True)
+        output_root.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
         raise OSError(
             f"Cannot create output directory for dataset '{dataset_name}': "
@@ -266,7 +280,10 @@ def load_reference_features(args, class_name, device):
     return tuple(reference_features)
 
 
-def build_test_dataset(dataset_name, dataset_root, class_name, registry):
+def build_test_dataset(dataset_name, dataset_root, class_name, registry, logical_spro=False):
+    if logical_spro:
+        from datasets.loco_spro import LogicalLocoTest
+        return LogicalLocoTest(dataset_root, class_name)
     dataset_class = registry[dataset_name]["dataset_class"]
     if dataset_name == "vidad":
         return dataset_class(dataset_root, class_name, normalize="imagebind")
@@ -431,7 +448,7 @@ def save_class_heatmaps(
     dataset,
     metrics,
 ):
-    class_dir = Path(args.output_dir).expanduser() / dataset_name / class_name
+    class_dir = result_directory(args, dataset_name) / class_name
     class_dir.mkdir(parents=True, exist_ok=True)
     total_images = len(metrics["test_imgs"])
     save_count = num_images_to_save(total_images, args.max_images)
@@ -508,6 +525,7 @@ def print_metric_block(header, score_metrics):
         ("Pixel AP", "pixel_ap"),
         ("Pixel F1", "pixel_f1"),
         ("AUPRO", "aupro"),
+        *((f"Logical AUC-sPRO @ {limit:.0%} FPR", f"logical_auc_spro_fpr_{limit:g}") for limit in FPR_LIMITS),
     )
     for score_name in ("Logps", "BScore", "Merged"):
         print(f"\n{score_name}")
@@ -536,7 +554,7 @@ def average_metrics(class_results):
 
 
 def save_metric_files(args, dataset_name, class_results, average):
-    output_root = Path(args.output_dir).expanduser() / dataset_name
+    output_root = result_directory(args, dataset_name)
     json_path = output_root / "metrics.json"
     csv_path = output_root / "metrics.csv"
     payload = _json_safe(
@@ -547,6 +565,8 @@ def save_metric_files(args, dataset_name, class_results, average):
             "average": average,
         }
     )
+    if getattr(args, "logical_spro", False):
+        payload["test_subsets"] = ["good", "logical_anomalies"]
     with json_path.open("w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, ensure_ascii=False, allow_nan=False)
 
@@ -619,6 +639,7 @@ def main():
             Path(args.test_dataset_dir).expanduser(),
             class_name,
             registry,
+            logical_spro=args.logical_spro,
         )
         if len(dataset) == 0:
             raise ValueError(
@@ -647,11 +668,15 @@ def main():
             device,
             class_name,
             return_maps=args.max_images != 0,
+            return_score_maps=args.logical_spro,
         )
         score_results = {
             score_name: metrics_to_dict(metrics[metric_key])
             for score_name, metric_key in SCORE_KEYS.items()
         }
+        if args.logical_spro:
+            for name, map_key in MAP_KEYS.items():
+                score_results[name].update(logical_auc_spro(dataset, metrics[map_key]))
         class_results[class_name] = score_results
         print_metric_block(
             f"[{dataset_name} / {class_name}]", score_results
